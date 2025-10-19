@@ -1,0 +1,43 @@
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+log/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build and cache files
+dist/
+.cache/
+coverage/
+.tmp/
+*.pid
+
+# Docker
+docker-compose.override.yml
+.docker/
+*.pid
+*.seed
+
+# VSCode / IDE settings
+.vscode/
+.idea/
+
+# Local data
+*.sqlite
+*.db
+*.bak
+
+# Optional: Ignore local test results
+test-results/

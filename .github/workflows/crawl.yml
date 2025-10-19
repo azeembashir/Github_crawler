@@ -1,0 +1,52 @@
+name: Crawl GitHub Stars
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:13
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: github_crawler
+        ports: ['5432:5432']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Setup Database
+        run: psql -h localhost -U postgres -d github_crawler -f src/db/schema.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Crawl Stars
+        run: node src/crawler/crawlStars.js
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/github_crawler
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Export Data
+        run: psql -h localhost -U postgres -d github_crawler -c "COPY repositories TO STDOUT WITH CSV HEADER" > data.csv
+        env:
+          PGPASSWORD: postgres
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-repos-stars
+          path: data.csv

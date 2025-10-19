@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS repositories (
+  id SERIAL PRIMARY KEY,
+  name TEXT UNIQUE NOT NULL,
+  stars INTEGER,
+  last_updated TIMESTAMP DEFAULT NOW()
+);
